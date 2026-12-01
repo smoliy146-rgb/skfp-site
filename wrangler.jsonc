@@ -1,0 +1,10 @@
+// Налаштування Cloudflare Workers для сайту skfp.com.ua (тільки статичні файли, без серверного коду)
+{
+  "name": "skfp-site",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": "./site",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
