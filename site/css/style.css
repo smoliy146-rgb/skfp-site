@@ -511,3 +511,7 @@ nav.main a{padding:10px 9px;font-size:14.5px}
 .qr-steps li:last-child:before{color:#fff}
 @media (max-width:560px){.qr-card{grid-template-columns:1fr;padding:22px}.qr-ico{width:60px;height:60px}}
 @media (max-width:700px){.hs-in{transform:scale(1.6)}}
+.lead input[type=text],.lead textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border:2px solid var(--line);border-radius:10px;outline:0;transition:border-color .15s;resize:vertical}
+.lead input[type=text]:focus,.lead textarea:focus{border-color:var(--orange)}
+.lead .fld .opt{font-weight:500;color:var(--muted);font-size:12.5px}
+.lead .fld .req{color:var(--orange-d);font-style:normal}

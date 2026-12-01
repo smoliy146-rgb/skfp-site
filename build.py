@@ -22,10 +22,10 @@ CO = {
     "map_link": "https://maps.app.goo.gl/x5soztoyD4mXqDGv8",
     # --- форма заявки ---
     # ЗАМІНІТЬ на адресу вашої функції:
-    "lead_endpoint": "https://<адреса_функції>/submit-lead",
+    "lead_endpoint": "https://fire-station-crm.smoliy146.workers.dev/api/submit-lead",
     # ЗАМІНІТЬ на свій Site Key з Cloudflare Turnstile.
     # 1x00000000000000000000AA — тестовий ключ Cloudflare (капча завжди проходить), лише для перевірки.
-    "turnstile_sitekey": "1x00000000000000000000AA",
+    "turnstile_sitekey": "0x4AAAAAAGbF6vn6GELtPkbi",
 }
 
 NAV = [
@@ -184,12 +184,16 @@ def lead_band(depth):
  <p>Залиште номер — ми передзвонимо, уточнимо кількість і тип вогнегасників та домовимося про зручний час.</p>
 </div>
 <form class="lead" novalidate data-endpoint="{CO['lead_endpoint']}" data-sitekey="{CO['turnstile_sitekey']}">
- <label class="fld"><span>Ваш номер телефону</span>
+ <label class="fld"><span>Ваш номер телефону <i class="req">*</i></span>
   <input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="+380 67 123 45 67" required></label>
+ <label class="fld"><span>Ім'я <small class="opt">(необов'язково)</small></span>
+  <input type="text" name="name" autocomplete="name" maxlength="100" placeholder="Як до вас звертатися"></label>
  <fieldset class="seg"><legend>Як передати вогнегасники?</legend>
   <label><input type="radio" name="visit" value="true" required><span>З виїздом<small>заберемо й привеземо</small></span></label>
   <label><input type="radio" name="visit" value="false"><span>Без виїзду<small>привезу сам</small></span></label>
  </fieldset>
+ <label class="fld"><span>Коментар <small class="opt">(необов'язково)</small></span>
+  <textarea name="comment" rows="3" maxlength="1000" placeholder="Кількість і тип вогнегасників, адреса, зручний час"></textarea></label>
  <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" value=""></label></div>
  <label class="chk"><input type="checkbox" name="consent" required><span>Погоджуюсь на обробку моїх персональних даних для зворотного зв'язку</span></label>
  <div class="ts" aria-label="Перевірка, що ви не робот"></div>

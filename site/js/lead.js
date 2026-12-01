@@ -1,6 +1,7 @@
-/* Форма заявки SK Fire Protection.
-   POST {endpoint} JSON: {phone, visit, consent, turnstileToken, website}
-   Відповідь: 200 {"ok":true} | 400 помилка в даних | 429 забагато спроб */
+/* Форма заявки на перезарядку вогнегасників — SK Fire Protection.
+   POST {data-endpoint} JSON:
+   { phone, visit, name?, comment?, consent: true, turnstileToken, website: "" }
+   Відповіді: 200 {ok:true} | 400 {error:"phone"} | 400 {error:"captcha"} | 429 | інше */
 (function () {
   var form = document.querySelector('form.lead');
   if (!form) return;
@@ -13,10 +14,25 @@
   var widgetId = null;
   var busy = false;
 
+  var TEXT = {
+    ok: 'Дякуємо, ми зв’яжемося з вами.',
+    phone: 'Перевірте номер телефону.',
+    captcha: 'Перевірка «я не робот» не пройшла. Підтвердіть її ще раз і натисніть «Надіслати заявку».',
+    tooMany: 'Забагато спроб, спробуйте пізніше.',
+    fail: 'Не вдалося надіслати, зателефонуйте нам.',
+    needPhone: 'Вкажіть номер телефону.',
+    needVisit: 'Оберіть: з виїздом чи без виїзду.',
+    needConsent: 'Потрібна згода на обробку персональних даних.',
+    needCaptcha: 'Зачекайте, поки завершиться перевірка «я не робот», і натисніть ще раз.'
+  };
+
   function say(text, kind) {
     msg.textContent = text;
     msg.className = 'lead-msg' + (kind ? ' ' + kind : '');
   }
+  function mark(el) { if (el) el.classList.add('invalid'); }
+  function clearMarks() { form.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); }); }
+  function resetCaptcha() { if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId); }
 
   // +380XXXXXXXXX із будь-якого звичного запису: 067…, 38067…, +38 (067) …
   function normalizePhone(raw) {
@@ -27,15 +43,10 @@
     return /^380\d{9}$/.test(d) ? '+' + d : null;
   }
 
-  // Turnstile вантажимо лише коли форма з'являється на екрані (сайт лишається швидким)
+  // Turnstile вантажимо, коли форма наближається до екрана
   window.skfpTurnstileReady = function () {
     if (!window.turnstile || widgetId !== null) return;
-    widgetId = window.turnstile.render(tsBox, {
-      sitekey: siteKey,
-      language: 'uk',
-      theme: 'light',
-      size: 'flexible'
-    });
+    widgetId = window.turnstile.render(tsBox, { sitekey: siteKey, language: 'uk', theme: 'light', size: 'flexible' });
   };
   var loaded = false;
   function loadTurnstile() {
@@ -55,8 +66,9 @@
     loadTurnstile();
   }
   form.addEventListener('focusin', loadTurnstile);
+  // якщо відкрили сторінку одразу на формі (#zayavka)
+  if (location.hash === '#zayavka') loadTurnstile();
 
-  // гарне форматування номера після введення
   var phoneInput = form.elements.phone;
   phoneInput.addEventListener('blur', function () {
     var p = normalizePhone(phoneInput.value);
@@ -66,47 +78,64 @@
   form.addEventListener('submit', function (ev) {
     ev.preventDefault();
     if (busy) return;
+    clearMarks();
 
     var phone = normalizePhone(phoneInput.value);
     var visitEl = form.querySelector('input[name=visit]:checked');
     var consent = form.elements.consent.checked;
     var token = (window.turnstile && widgetId !== null) ? window.turnstile.getResponse(widgetId) : '';
+    var name = (form.elements.name.value || '').trim();
+    var comment = (form.elements.comment.value || '').trim();
 
-    form.querySelectorAll('.invalid').forEach(function (el) { el.classList.remove('invalid'); });
-    if (!phone) { phoneInput.closest('.fld').classList.add('invalid'); phoneInput.focus(); say('Вкажіть номер у форматі +380XXXXXXXXX.', 'err'); return; }
-    if (!visitEl) { form.querySelector('.seg').classList.add('invalid'); say('Оберіть: з виїздом чи без виїзду.', 'err'); return; }
-    if (!consent) { form.querySelector('.chk').classList.add('invalid'); say('Потрібна згода на обробку персональних даних.', 'err'); return; }
-    if (!token) { loadTurnstile(); say('Зачекайте, поки завершиться перевірка «я не робот», і натисніть ще раз.', 'err'); return; }
+    if (!phoneInput.value.trim()) { mark(phoneInput.closest('.fld')); phoneInput.focus(); say(TEXT.needPhone, 'err'); return; }
+    if (!phone) { mark(phoneInput.closest('.fld')); phoneInput.focus(); say(TEXT.phone, 'err'); return; }
+    if (!visitEl) { mark(form.querySelector('.seg')); say(TEXT.needVisit, 'err'); return; }
+    if (!consent) { mark(form.querySelector('.chk')); say(TEXT.needConsent, 'err'); return; }
+    if (!token) { loadTurnstile(); say(TEXT.needCaptcha, 'err'); return; }
+
+    var payload = {
+      phone: phone,
+      visit: visitEl.value === 'true',
+      consent: true,
+      turnstileToken: token,
+      website: form.elements.website.value
+    };
+    if (name) payload.name = name;
+    if (comment) payload.comment = comment;
 
     busy = true; btn.disabled = true; btn.textContent = 'Надсилаємо…'; say('');
 
     fetch(endpoint, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        phone: phone,
-        visit: visitEl.value === 'true',
-        consent: true,
-        turnstileToken: token,
-        website: form.elements.website.value
-      })
+      body: JSON.stringify(payload)
     }).then(function (r) {
-      if (r.ok) {
+      return r.text().then(function (t) {
+        var j = {};
+        try { j = JSON.parse(t); } catch (e) { /* відповідь не JSON */ }
+        return { status: r.status, data: j || {} };
+      });
+    }).then(function (res) {
+      var err = String((res.data && (res.data.error || res.data.code)) || '').toLowerCase();
+      if (res.status === 200 && res.data.ok !== false) {
         form.reset();
-        say('Дякуємо! Заявку отримано — ми зателефонуємо найближчим часом.', 'ok');
         form.classList.add('sent');
-      } else if (r.status === 429) {
-        say('Забагато спроб. Спробуйте трохи пізніше або зателефонуйте нам.', 'err');
-      } else if (r.status === 400) {
-        say('Перевірте номер телефону та пройдіть перевірку ще раз.', 'err');
+        say(TEXT.ok, 'ok');
+      } else if (res.status === 400 && err.indexOf('phone') >= 0) {
+        mark(phoneInput.closest('.fld')); phoneInput.focus();
+        say(TEXT.phone, 'err');
+      } else if (res.status === 400 && (err.indexOf('captcha') >= 0 || err.indexOf('turnstile') >= 0)) {
+        say(TEXT.captcha, 'err');
+      } else if (res.status === 429) {
+        say(TEXT.tooMany, 'err');
       } else {
-        say('Не вдалося надіслати заявку. Будь ласка, зателефонуйте нам.', 'err');
+        say(TEXT.fail, 'err');
       }
     }).catch(function () {
-      say('Немає зв’язку з сервером. Будь ласка, зателефонуйте нам.', 'err');
+      say(TEXT.fail, 'err');
     }).then(function () {
       busy = false; btn.disabled = false; btn.textContent = 'Надіслати заявку';
-      if (window.turnstile && widgetId !== null) window.turnstile.reset(widgetId);
+      resetCaptcha(); // токен Turnstile одноразовий — після кожної спроби новий
     });
   });
 })();

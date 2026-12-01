@@ -117,13 +117,17 @@
  <h2>Заявка на перезарядку вогнегасників</h2>
  <p>Залиште номер — ми передзвонимо, уточнимо кількість і тип вогнегасників та домовимося про зручний час.</p>
 </div>
-<form class="lead" novalidate data-endpoint="https://<адреса_функції>/submit-lead" data-sitekey="1x00000000000000000000AA">
- <label class="fld"><span>Ваш номер телефону</span>
+<form class="lead" novalidate data-endpoint="https://fire-station-crm.smoliy146.workers.dev/api/submit-lead" data-sitekey="0x4AAAAAAGbF6vn6GELtPkbi">
+ <label class="fld"><span>Ваш номер телефону <i class="req">*</i></span>
   <input type="tel" name="phone" inputmode="tel" autocomplete="tel" placeholder="+380 67 123 45 67" required></label>
+ <label class="fld"><span>Ім'я <small class="opt">(необов'язково)</small></span>
+  <input type="text" name="name" autocomplete="name" maxlength="100" placeholder="Як до вас звертатися"></label>
  <fieldset class="seg"><legend>Як передати вогнегасники?</legend>
   <label><input type="radio" name="visit" value="true" required><span>З виїздом<small>заберемо й привеземо</small></span></label>
   <label><input type="radio" name="visit" value="false"><span>Без виїзду<small>привезу сам</small></span></label>
  </fieldset>
+ <label class="fld"><span>Коментар <small class="opt">(необов'язково)</small></span>
+  <textarea name="comment" rows="3" maxlength="1000" placeholder="Кількість і тип вогнегасників, адреса, зручний час"></textarea></label>
  <div class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" value=""></label></div>
  <label class="chk"><input type="checkbox" name="consent" required><span>Погоджуюсь на обробку моїх персональних даних для зворотного зв'язку</span></label>
  <div class="ts" aria-label="Перевірка, що ви не робот"></div>
