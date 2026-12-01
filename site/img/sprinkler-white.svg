@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="178 166 504 744"><defs>
+  <mask id="sd" maskUnits="userSpaceOnUse" x="150" y="150" width="560" height="140">
+    <polygon points="245,180 615,180 672,222 672,252 188,252 188,222" fill="#fff"/>
+    <polygon points="298,176 312,176 281,252 244,252" fill="#000"/>
+    <polygon points="380,176 393,176 387,252 356,252" fill="#000"/>
+    <polygon points="480,176 467,176 473,252 504,252" fill="#000"/>
+    <polygon points="562,176 548,176 579,252 616,252" fill="#000"/>
+  </mask>
+  <mask id="sb" maskUnits="userSpaceOnUse" x="360" y="340" width="140" height="310">
+    <path d="M380 404 A49 49 0 0 1 478 404 L478 604 L452 633 L406 633 L380 604 Z" fill="#fff"/>
+    <path d="M398 404 A31 31 0 0 1 460 404 L460 600 L442 615 L416 615 L398 600 Z" fill="#000"/>
+    <path d="M415 430 L478 430 L478 640 L430 640 L430 615 Q415 610 415 596 Z" fill="#fff"/>
+  </mask>
+</defs>
+<rect x="180" y="170" width="500" height="90" fill="#fff" mask="url(#sd)"/>
+<g fill="#fff">
+  <path d="M330 272 L360 272 L360 330 Q290 362 282 432 L282 652 L322 657 L322 738 L238 702 L238 432 Q240 330 330 272 Z"/><path d="M530 272 L500 272 L500 330 Q570 362 578 432 L578 652 L538 657 L538 738 L622 702 L622 432 Q620 330 530 272 Z"/>
+  <rect x="385" y="272" width="90" height="63"/>
+  <polygon points="360,653 500,653 518,671 518,720 500,738 360,738 342,720 342,671"/>
+  <polygon points="305,775 555,757 567,768 555,780 305,798 297,786"/><polygon points="305,825 555,807 567,818 555,830 305,848 297,836"/><polygon points="305,873 555,855 567,866 555,878 305,896 297,884"/>
+</g>
+<rect x="370" y="345" width="120" height="300" fill="#FF5A1F" mask="url(#sb)"/></svg>
