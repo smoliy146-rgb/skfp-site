@@ -129,12 +129,12 @@ def head(p, depth):
   <span class="tb-phones"><a class="tb-mail" href="mailto:{CO['email']}">{CO['email']}</a><a href="tel:{CO['tel1']}">{CO['tel1_h']}</a><a href="tel:{CO['tel2']}">{CO['tel2_h']}</a></span>
 </div></div>
 <header class="site"><div class="wrap">
-  <a class="brand" href="{b}index.html" aria-label="SK Fire Protection — на головну"><img src="{b}img/logo.svg" alt="SK Fire Protection — Живи безпечно" width="329" height="100"></a>
+  <a class="brand" href="/" aria-label="SK Fire Protection — на головну"><img src="{b}img/logo.svg" alt="SK Fire Protection — Живи безпечно" width="329" height="100"></a>
   <button class="nav-toggle" aria-expanded="false" aria-controls="nav">☰ Меню</button>
   <nav class="main" id="nav" aria-label="Головне меню"><ul>
 """ + "".join(
         f'    <li><a href="{b}{s or ""}"{" aria-current=\"page\"" if s == p["slug"] else ""}>{n}</a></li>\n'
-        for s, n in NAV).replace(f'href="{b}"', f'href="{b}index.html"') + f"""  </ul></nav>
+        for s, n in NAV).replace(f'href="{b}"', f'href="/"') + f"""  </ul></nav>
   <div class="hdr-split hdr-call">
    <a class="hs-order" href="{b}perezaryadka-vohnehasnykiv/#zayavka"><span class="hs-lg">Замовити<br>перезарядку</span><span class="hs-sm">Замовити</span></a>
    <a class="hs-call" href="tel:{CO['tel1']}"><span class="hs-lg">Зателефонувати</span><span class="hs-sm">Дзвінок</span></a>
@@ -148,7 +148,7 @@ def page_hero(p, depth, h1, lead):
     cr = "".join(f'<li><a href="{b}{s}">{n}</a></li>' if i < len(p["crumbs"]) - 1 else f'<li aria-current="page">{n}</li>'
                  for i, (s, n) in enumerate(p["crumbs"]))
     return f"""<section class="page-hero"><div class="wrap">
-<nav class="crumbs" aria-label="Навігація"><ol><li><a href="{b}index.html">Головна</a></li>{cr}</ol></nav>
+<nav class="crumbs" aria-label="Навігація"><ol><li><a href="/">Головна</a></li>{cr}</ol></nav>
 <h1>{h1}</h1>
 <p>{lead}</p>
 </div></section>
